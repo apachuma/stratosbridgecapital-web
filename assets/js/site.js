@@ -54,7 +54,8 @@
       sending: { es: 'Enviando…', en: 'Sending…' },
       ok: { es: 'Gracias. Recibimos su mensaje y nos pondremos en contacto a la brevedad.', en: 'Thank you. We have received your message and will be in touch shortly.' },
       err: { es: 'No se pudo enviar el mensaje. Por favor, escríbanos a adriandm@stratosbcap.com.', en: 'The message could not be sent. Please email us at adriandm@stratosbcap.com.' },
-      cfg: { es: 'El formulario aún está en configuración. Por favor, escríbanos a adriandm@stratosbcap.com.', en: 'The form is still being configured. Please email us at adriandm@stratosbcap.com.' }
+      cfg: { es: 'El formulario aún está en configuración. Por favor, escríbanos a adriandm@stratosbcap.com.', en: 'The form is still being configured. Please email us at adriandm@stratosbcap.com.' },
+      mail: { es: 'Se abrió su aplicación de correo con el mensaje listo para enviar. Si no se abrió, escríbanos a adriandm@stratosbcap.com.', en: 'Your email app has opened with the message ready to send. If it did not open, please email us at adriandm@stratosbcap.com.' }
     };
     function show(kind, cls) {
       msg.className = 'form-msg ' + cls;
@@ -63,7 +64,16 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      if (form.action.indexOf('REEMPLAZAR') !== -1) { show('cfg', 'err'); return; }
+      if (form.action.indexOf('REEMPLAZAR') !== -1) {
+        // Mientras Formspree no esté configurado: abrir el correo del visitante con el mensaje ya armado
+        var g = function (n) { var el = form.querySelector('[name=' + n + ']'); return el ? el.value : ''; };
+        var en = window.sbcLang() === 'en';
+        var cuerpo = (en ? 'Name: ' : 'Nombre: ') + g('nombre') + '\n' + (en ? 'Company: ' : 'Empresa: ') + g('empresa') + '\n' +
+          'Email: ' + g('email') + '\n' + (en ? 'Phone: ' : 'Teléfono: ') + g('telefono') + '\n' + (en ? 'Interest: ' : 'Interés: ') + g('interes') + '\n\n' + g('mensaje');
+        window.location.href = 'mailto:adriandm@stratosbcap.com?subject=' + encodeURIComponent((en ? 'Website contact – ' : 'Contacto web – ') + g('nombre')) + '&body=' + encodeURIComponent(cuerpo);
+        show('mail', 'ok');
+        return;
+      }
       var btn = form.querySelector('button[type=submit]');
       var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = T.sending[window.sbcLang()];

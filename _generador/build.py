@@ -4,7 +4,7 @@ Produce HTML estático en ../site. Cada texto visible se define en ES y EN
 y se generan DOS versiones estáticas: español en la raíz (/) e inglés en /en/,
 cada una con su URL propia (indexable por Google) y datos estructurados JSON-LD."""
 from html import escape
-import os, textwrap
+import os, sys, textwrap
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 # En el repositorio, build.py vive en _generador/ y escribe en la raíz del repo;
@@ -14,6 +14,8 @@ if os.path.basename(_HERE) == '_generador':
     OUT = os.path.join(_P, 'sitio') if os.path.isdir(os.path.join(_P, 'sitio')) else _P   # carpeta 04 (sitio/) o raíz del repo
 else:
     OUT = os.path.join(_HERE, '..', 'site')
+if '--out' in sys.argv:            # python build.py --out <carpeta>  -> genera en otra carpeta
+    OUT = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
 YEAR = 2026
 EMAIL = 'adriandm@stratosbcap.com'
 PHONE = '+1 786-297-8284'
@@ -22,7 +24,8 @@ FORMSPREE = 'https://formspree.io/f/REEMPLAZAR'   # <- reemplazar con el ID real
 SITE = 'https://www.stratosbridgecapital.com'
 ROOT = OUT
 CUR = 'es'            # idioma que se está generando ('es' o 'en')
-DRAFT = True          # True = muestra etiquetas "Borrador para aprobación" (quitar antes de producción)
+DRAFT = False         # True = muestra etiquetas "Borrador para aprobación" (aprobado por Adrian: dic-2026)
+LICENCIA_BVI = ""     # N.º de licencia BVI; si está vacío no se muestra en el footer
 import sys
 STAGING = '--staging' in sys.argv   # python build.py --staging  -> agrega noindex (repositorio de prueba)
 import json
@@ -171,8 +174,8 @@ def footer():
          "Stratos Bridge Capital, Ltd. The information on this website is provided for informational purposes only and does not constitute an offer, recommendation or solicitation to buy or sell any securities or financial instruments. All investments involve risk, including the possible loss of capital, and may not be suitable for all investors. Past performance does not guarantee future returns. Treasuries are not bank deposits.", "p")}
       {T("La metodología, procesos de inversión, análisis y demás material contenido en este sitio constituyen propiedad intelectual de Stratos Bridge Capital.",
          "The methodology, investment processes, analyses and other material on this website are the intellectual property of Stratos Bridge Capital.", "p")}
-      {T(f'© {YEAR} Stratos Bridge Capital, Ltd. · Investment Manager regulado en las Islas Vírgenes Británicas (BVI). <em class="todo">Licencia N.º [por confirmar]</em>',
-         f'© {YEAR} Stratos Bridge Capital, Ltd. · Investment Manager regulated in the British Virgin Islands (BVI). <em class="todo">License No. [to be confirmed]</em>', "p", "legal")}
+      {T(f'© {YEAR} Stratos Bridge Capital, Ltd. · Investment Manager regulado en las Islas Vírgenes Británicas (BVI)' + (f' · Licencia N.º {LICENCIA_BVI}' if LICENCIA_BVI else '') + '.',
+         f'© {YEAR} Stratos Bridge Capital, Ltd. · Investment Manager regulated in the British Virgin Islands (BVI)' + (f' · License No. {LICENCIA_BVI}' if LICENCIA_BVI else '') + '.', "p", "legal")}
     </div>
   </div>
 </footer>'''
@@ -323,7 +326,7 @@ def page(fname, active, t_es, t_en, desc_es, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261125">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201">
 {jsonld(fname, full, desc)}
 </head>
 <body>
@@ -332,7 +335,7 @@ def page(fname, active, t_es, t_en, desc_es, body):
 {body}
 </main>
 {footer()}
-<script src="assets/js/site.js?v=20261125"></script>
+<script src="assets/js/site.js?v=20261201"></script>
 </body>
 </html>
 '''
@@ -614,15 +617,15 @@ def build_track():
     body = f'''{phead("Track Record","Track Record","Desempeño de las estrategias gestionadas por Stratos Bridge Capital.","Performance of the strategies managed by Stratos Bridge Capital.","liquidez-w.png")}
 <section class="sec sec-light"><div class="wrap">
   <div class="tr" role="table" aria-label="Track Record">
-    <div class="tr-row tr-head" role="row"><div>{T("Estrategia","Strategy")}</div><div>2025</div><div>{T("2026 (YTD oct.)","2026 (YTD Oct.)")}</div></div>
-    {row("Investment Grade (IG)","Investment Grade (IG)","Renta fija institucional · SMA","Institutional fixed income · SMA", vs("7.72%","6.73%","+99 bps","pos"), vs("1.94%*","1.05%","+89 bps","pos"))}
-    {row("High Yield (HY)","High Yield (HY)","Renta fija institucional · SMA","Institutional fixed income · SMA", vs("8.26%","8.64%","−38 bps","neg"), vs("4.54%*","0.24%","+430 bps","pos"))}
+    <div class="tr-row tr-head" role="row"><div>{T("Estrategia","Strategy")}</div><div>2025</div><div>{T("2026 (YTD nov.)","2026 (YTD Nov.)")}</div></div>
+    {row("Investment Grade (IG)","Investment Grade (IG)","Renta fija institucional · SMA","Institutional fixed income · SMA", vs("7.72%","6.73%","+99 bps","pos"), vs("1.97%*","1.13%","+84 bps","pos"))}
+    {row("High Yield (HY)","High Yield (HY)","Renta fija institucional · SMA","Institutional fixed income · SMA", vs("8.26%","8.64%","−38 bps","neg"), vs("3.49%*","0.05%","+344 bps","pos"))}
     {row("Notas Estructuradas","Structured Notes","Stratos Bridge Capital · ~USD 25MM","Stratos Bridge Capital · ~USD 25MM",
          '<b>15.59%</b>' + T("Sin benchmark directo","No direct benchmark"),
-         '<b>10.92%**</b>' + T("Sin benchmark directo","No direct benchmark"))}
+         '<b>15.33%**</b>' + T("Sin benchmark directo","No direct benchmark"))}
   </div>
-  {T("*2026: cifra YTD a octubre (IG/HY), neto de comisiones. Retornos 2025 (IG/HY): ganancia sobre AUM de las cuentas de crédito corporativo. Benchmarks: IG vs. VCSH (Vanguard Short-Term Corporate Bond ETF); HY vs. HYS (PIMCO 0–5 Year High Yield Corporate Bond ETF); retorno total con ingreso reinvertido (fuente: Bloomberg). **2026: cifra YTD a octubre (Notas Estructuradas). No se muestra benchmark por no existir un índice comparable para notas estructuradas a la medida. Resultados pasados no garantizan retornos futuros.",
-     "*2026: YTD figure through October (IG/HY), net of fees. 2025 returns (IG/HY): gain on AUM of the corporate credit accounts. Benchmarks: IG vs. VCSH (Vanguard Short-Term Corporate Bond ETF); HY vs. HYS (PIMCO 0–5 Year High Yield Corporate Bond ETF); total return with income reinvested (source: Bloomberg). **2026: YTD figure through October (Structured Notes). No benchmark is shown because there is no comparable index for tailored structured notes. Past performance does not guarantee future returns.","p","fn")}
+  {T("*2026: cifra YTD a noviembre (IG/HY), neto de comisiones. Retornos 2025 (IG/HY): ganancia sobre AUM de las cuentas de crédito corporativo. Benchmarks: IG vs. VCSH (Vanguard Short-Term Corporate Bond ETF); HY vs. HYS (PIMCO 0–5 Year High Yield Corporate Bond ETF); retorno total con ingreso reinvertido (fuente: Bloomberg). **Notas Estructuradas: 2026 es cifra YTD a noviembre del mismo portafolio, bajo gestión directa de Stratos desde 2026, neto de comisiones. No se muestra benchmark por no existir un índice comparable para notas estructuradas a la medida. Resultados pasados no garantizan retornos futuros.",
+     "*2026: YTD figure through November (IG/HY), net of fees. 2025 returns (IG/HY): gain on AUM of the corporate credit accounts. Benchmarks: IG vs. VCSH (Vanguard Short-Term Corporate Bond ETF); HY vs. HYS (PIMCO 0–5 Year High Yield Corporate Bond ETF); total return with income reinvested (source: Bloomberg). **Structured Notes: 2026 is the YTD figure through November for the same portfolio, under Stratos’ direct management since 2026, net of fees. No benchmark is shown because there is no comparable index for tailored structured notes. Past performance does not guarantee future returns.","p","fn")}
 </div></section>
 {cta()}'''
     page('track-record.html', 'track', 'Track Record', 'Track Record',
